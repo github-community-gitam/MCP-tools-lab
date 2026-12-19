@@ -27,10 +27,17 @@ JSON behavior: the last value wins. Numbers use Python integers and floats;
 float precision is not preserved exactly and overflowing floats are rejected.
 NaN and Infinity are rejected. An unknown action raises `ValueError`.
 
-## inspect_csv(text)
+## inspect_csv(text, delimiter=",")
 
-The first record contains column names; data-row counts exclude it. Input uses
-commas and standard double-quote escaping. Results include `valid`, `columns`,
+The first record contains column names and is excluded from the data-row count.
+The delimiter defaults to a comma. Use `delimiter=";"` for semicolon-separated
+text or `delimiter="\t"` for a tab. Other delimiters raise `ValueError` even on
+empty input. Standard double-quote escaping applies to all three delimiters.
+
+Both `inspect_csv("name;age\nAda;20", delimiter=";")` and
+`inspect_csv("name\tage\nAda\t20", delimiter="\t")` report two columns and one data row.
+
+Results include `valid`, `columns`,
 `row_count`, `missing_values`, and `inconsistent_rows`. Missing counts include
 whitespace-only cells and absent trailing cells. Each missing-value entry has a
 zero-based column `index`, so duplicate names remain distinguishable.
