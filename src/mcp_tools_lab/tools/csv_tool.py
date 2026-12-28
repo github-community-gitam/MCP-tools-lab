@@ -1,20 +1,23 @@
-"""Inspect comma-separated text. The first record is the header."""
+"""Inspect delimited text. The first record is the header."""
 
 import csv
 import io
 
 
-def inspect_csv(text: str) -> dict:
+def inspect_csv(text: str, delimiter: str = ",") -> dict:
     """Report rows, empty cells, and ragged records (record 1 is the header).
 
+    Choose comma (default), semicolon or tab as the delimiter.
     Missing counts include absent trailing cells and whitespace-only cells.
     Entirely blank records are skipped by Python's CSV reader. Header cells that
     are empty or whitespace-only are reported by zero-based position in
     ``empty_header_indices``; the original names are still kept in ``columns``,
     and a blank name is a warning, not an invalid document.
     """
+    if delimiter not in (",", ";", "\t"):
+        raise ValueError("delimiter must be a comma, semicolon, or tab")
     try:
-        rows = list(csv.reader(io.StringIO(text, newline=""), strict=True))
+        rows = list(csv.reader(io.StringIO(text, newline=""), delimiter=delimiter, strict=True))
     except csv.Error as error:
         return {"valid": False, "error": str(error)}
     if not rows:
